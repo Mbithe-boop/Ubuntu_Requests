@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""
+Ubuntu-Inspired Image Fetcher
+"I am because we are"
+
+A community-focused tool that respectfully fetches and organizes shared images
+from the global internet community.
+"""
+
+import requests
+import os
+from urllib.parse import urlparse
+import mimetypes
+from pathlib import Path
+
+
+class UbuntuImageFetcher:
+    def __init__(self):
+        self.download_dir = "Fetched_Images"
+        self._create_download_directory()
+    
+    def _create_download_directory(self):
+        """Create the download directory in the spirit of community organization"""
+        try:
+            os.makedirs(self.download_dir, exist_ok=True)
+            print(f"📁 Community directory '{self.download_dir}' is ready for sharing")
+        except Exception as e:
+            print(f"❌ Respectful notice: Could not create directory - {e}")
+    
+    def _get_filename_from_url(self, url):
+        """Extract or generate a respectful filename from the URL"""
+        parsed_url = urlparse(url)
+        path = parsed_url.path
+        
+        # Extract filename from URL path
+        if path and '/' in path:
+            filename = path.split('/')[-1]
+            if filename and '.' in filename:
+                return filename
+        
+        # Generate a community-friendly filename if none found
+        content_type = mimetymes.guess_extension('image/jpeg') or '.jpg'
+        return f"community_image{content_type}"
+    
+    def _validate_url(self, url):
+        """Respectfully validate the URL format"""
+        if not url.startswith(('http://', 'https://')):
+            raise ValueError("Please provide a complete URL starting with http:// or https://")
+        return url.strip()
+    
+    def fetch_image(self, url):
+        """
+        Fetch an image from the global community with respect and grace
+        
+        Principles applied:
+        - Community: Connecting to shared web resources
+        - Respect: Graceful error handling
+        - Sharing: Organized storage for future appreciation
+        - Practicality: Solves real-world need for image collection
+        """
+        try:
+            # Validate URL format
+            clean_url = self._validate_url(url)
+            print(f"🌍 Connecting to the global community at: {clean_url}")
+            
+            # Respectfully request the image
+            response = requests.get(clean_url, timeout=10)
+            response.raise_for_status()  # Check for HTTP errors
+            
+            # Verify we're receiving an image
+            content_type = response.headers.get('content-type', '')
+            if not content_type.startswith('image/'):
+                print("🤔 Respectful notice: The URL doesn't appear to point to an image")
+                return False
+            
+            # Determine appropriate filename
+            filename = self._get_filename_from_url(clean_url)
+            filepath = os.path.join(self.download_dir, filename)
+            
+            # Ensure unique filename to respect existing community contributions
+            counter = 1
+            original_filepath = filepath
+            while os.path.exists(filepath):
+                name, ext = os.path.splitext(original_filepath)
+                filepath = f"{name}_{counter}{ext}"
+                counter += 1
+            
+            # Save the shared resource with appreciation
+            with open(filepath, 'wb') as file:
+                file.write(response.content)
+            
+            file_size = len(response.content) / 1024  # Convert to KB
+            print(f"✅ Successfully fetched and saved: {filename}")
+            print(f"💾 File size: {file_size:.1f} KB")
+            print(f"📁 Location: {filepath}")
+            
+            return True
+            
+        except requests.exceptions.RequestException as e:
+            print(f"❌ Community connection issue: {e}")
+            return False
+        except ValueError as e:
+            print(f"❌ Input consideration: {e}")
+            return False
+        except Exception as e:
+            print(f"❌ Unexpected circumstance: {e}")
+            return False
+    
+    def display_welcome(self):
+        """Share the Ubuntu philosophy with the user"""
+        print("=" * 60)
+        print("🔄 Ubuntu Image Fetcher - 'I am because we are'")
+        print("=" * 60)
+        print("This tool embraces Ubuntu principles:")
+        print("• Community: Connecting to shared web resources")
+        print("• Respect: Graceful handling of all interactions")
+        print("• Sharing: Organizing images for collective appreciation")
+        print("• Practicality: Serving real needs with simplicity")
+        print()
+
+
+def main():
+    """Main community interaction loop"""
+    fetcher = UbuntuImageFetcher()
+    fetcher.display_welcome()
+    
+    while True:
+        print("\n" + "-" * 40)
+        url = input("🌐 Please share an image URL (or 'quit' to exit): ").strip()
+        
+        if url.lower() in ['quit', 'exit', '']:
+            print("🙏 Thank you for participating in our community!")
+            print("The fetched images await shared appreciation in 'Fetched_Images/'")
+            break
+        
+        # Fetch the image with Ubuntu principles
+        success = fetcher.fetch_image(url)
+        
+        if success:
+            print("🎉 Another beautiful resource joins our community collection!")
+        else:
+            print("💭 Every connection attempt is a learning opportunity")
+
+
+if __name__ == "__main__":
+    main()
